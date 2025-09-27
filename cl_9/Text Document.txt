@@ -1,0 +1,91 @@
+import time
+from datetime import datetime
+
+movies = [
+
+    {'name': 'Interstellar',
+     'ratings': {'John': 10, 'Jack': 3},
+     'created_at': '2024-10-07',
+     'updated_at': '2024-10-07',
+     },
+
+    {'name': 'Avengers: Infinity War',
+     'ratings': {'Jack': 9, 'Jane': 10},
+     'created_at': '2024-10-07',
+     'updated_at': '2024-10-07',
+     }
+
+]
+
+
+def get_current_time() -> None:
+    """
+    Вывод даты и времени в настоящий момент
+    """
+    time = datetime.now()
+    datetime.strftime("%Y-%m-%d %H:%M")
+    return time
+
+
+def add_movie(name: str) -> None:
+    """Добавление фильма"""
+    for movie in movies:
+        if movie['name'].lower == name.lower():
+            print("Ошибка! Данный фильм уже в списке.")
+            return
+        else:
+            new_movie = {
+                'name': name,
+                'ratings': {},
+                'created_at': get_current_time(),
+                'updated_at': get_current_time(),
+            }
+            movies.append(new_movie)
+            print("Список обновлен")
+            time.sleep(1)
+            return
+
+
+def delete_movie(name: str) -> None:
+    """Удаление фильма"""
+    for movie in movies:
+        if movie['name'].lower == name.lower():
+            movies.remove(movie)
+            print("Фильм успешно удалён.")
+            time.sleep(1)
+            return
+    print("Ошибка! Фильм не найден.")
+    time.sleep(1)
+
+
+def rate_movie(name: str, user: str | dict[str, int], score: float) -> None:
+    if score < 0 or score > 10:
+        print("Ошибка! Введите число от 1 до 10.")
+        return
+
+    for movie in movies:
+        if movie['name'].lower() == name.lower():  # Нашли фильм
+            if score == 0:
+                if user in movie['ratings']:
+                    del movie['ratings'][user]  # Удаление оценки
+                    movie['updated_at'] = get_current_time()  # Обновляем время
+                    print(f"Оценка пользователя '{user}' удалена.")
+                else:
+                    print(f"Ошибка! Пользователь '{user}' не оценивал этот фильм.")
+                    return
+            else:
+                # Добавляем или обновляем оценку
+                movie['ratings'][user] = score
+                movie['updated_at'] = get_current_time()  # Обновляем время
+                print(f"Оценка добавлена/обновлена: {name} — {user} = {score}")
+                return  # Завершаем выполнение после добавления оценки
+    print("Фильм не найден")
+
+
+def list_movies() -> None:
+    """Выводит список фильмов с их средними рейтингами"""
+    print("_" * 20)
+    print("Название фильма - Средний рейтинг")
+    print("-" * 20)
+
+    for movie in movies:

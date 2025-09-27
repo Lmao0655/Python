@@ -1,0 +1,87 @@
+import random
+
+dragon = {
+    'hp': 2000,  # жизненная энергия, запас здоровья
+    'defence': 120,  # защита
+    'str': 150,  # сила
+    'weapon': 0,  # оружие
+}
+
+hero = {
+    'hp': 1000,
+    'defence': 100,
+    'str': 120,
+    'weapon': 250,
+    'shield': 150,  # щит
+    'shield_on': False
+}
+
+
+def display_dragon_info():
+    print("==" * 20)
+    print(f"У дракона {dragon['hp']} HP.")
+    print("==" * 20)
+
+
+def display_hero_info():
+    print(f"У вас {hero['hp']} HP.")
+    print("--" * 20)
+
+
+def modify_health(character, some_dmg):
+    character['hp'] += (-1 * some_dmg)
+    if character['hp'] < 0:
+        character['hp'] = 0 # Нельзя чтобы здоровье было ниже нуля.
+
+
+def hero_turn():
+    """Герой пытается попасть атаковать с шансом 75%"""
+
+    print("<<<Вы атакуете дракона.>>>")
+    if random.random() <= 0.75:
+        some_dmg = hero['str'] + hero['weapon'] - dragon['defence']
+        # По идее можно и крит впихнуть сразу после первого рандома
+        if some_dmg < 0:
+            some_dmg = 0 # Чтобы при высоких значениях защиты дракона атаки не лечили
+        modify_health(dragon, some_dmg)
+        print(f"Дракону нанесено {some_dmg} урона.")
+    else:
+        print("Промах!")
+
+def dragon_turn():
+    """
+    Дракон атакует с шансом 50% на пропуск хода
+    """
+    if random.random() <= 0.5: # 50% шанс что дракон атакует, а не проспит.
+        some_dmg = dragon['str'] + dragon['weapon'] - hero['defence']
+        if some_dmg < 0:
+            some_dmg = 0
+        modify_health(hero, some_dmg)
+        print("<<<Дракон атакует!>>>")
+        print(f"Вы получили {some_dmg} урона.")
+    else:
+        print("<<<Дракон пропустил ход!>>>")
+
+
+def game_master():
+    # Следит за ходом игры
+    while True:
+        if dragon['hp'] == 0:
+            print("Дракон побежден!")
+            break
+        else:
+            display_dragon_info()
+            print("Ход дракона")
+            dragon_turn()
+
+        if hero['hp'] == 0:
+            print("Вы погибли смертью храбрых")
+            break
+        else:
+            display_hero_info()
+            print("Ваш ход")
+            hero_turn()
+
+
+game_master()
+input()
